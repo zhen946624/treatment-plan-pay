@@ -3,18 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>发送支付短信</title>
+<title>互联网医院</title>
 <style>
   :root {
-    --bg: #ECECEE;
-    --card: #fff;
+    --bg: #E5E5EA;
     --ink: #1C1C1E;
     --muted: #8E8E93;
-    --line: #E6E6E8;
-    --blue: #1677FF;
-    --red: #FF4D4F;
-    --green: #07C160;
-    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --blue: #007AFF;
+    --red: #FF3B30;
+    --green: #34C759;
+    --sep: rgba(60, 60, 67, .29);
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
@@ -35,14 +34,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 28px 16px;
+    padding: 24px 16px;
+    background:
+      radial-gradient(1200px 700px at 50% 40%, #F2F2F7 0%, #E5E5EA 55%, #D1D1D6 100%);
   }
   .stage { position: static; }
-  .stage-label { margin: 0 0 10px; text-align: center; color: var(--muted); font-size: 13px; }
   .device {
-    width: 390px; height: 780px; padding: 10px; position: relative;
-    background: #1C1C1E; border-radius: 48px;
-    box-shadow: 0 24px 60px rgba(0,0,0,.18), inset 0 0 0 1px #3A3A3C;
+    width: 390px; height: min(844px, calc(100vh - 48px)); padding: 12px; position: relative;
+    background: #1C1C1E; border-radius: 54px;
+    box-shadow: 0 30px 70px rgba(0,0,0,.22), inset 0 0 0 1px #3A3A3C;
   }
   .island {
     position: absolute; z-index: 4; pointer-events: none;
@@ -50,29 +50,38 @@
     background: #000; border-radius: 18px;
   }
   .screen {
-    height: 100%; border-radius: 38px; overflow: hidden; position: relative;
-    background: #F2F2F7; display: flex; flex-direction: column;
+    height: 100%; border-radius: 42px; overflow: hidden; position: relative;
+    background: #fff; display: flex; flex-direction: column;
   }
-  .screen.is-pay { background: #fff; }
+  .screen.is-group { background: #F2F2F7; }
   .screen::after {
     content: ""; position: absolute; z-index: 3; pointer-events: none;
     left: 50%; bottom: 8px; width: 128px; height: 5px; transform: translateX(-50%);
     background: #111; border-radius: 3px;
   }
-  .chrome { flex: none; }
+  .chrome {
+    flex: none;
+    background: rgba(255,255,255,.82);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: .5px solid var(--sep);
+  }
+  .screen.is-group .chrome { background: rgba(242,242,247,.82); }
   .statusbar {
     height: 54px; display: flex; align-items: center; justify-content: space-between;
-    padding: 0 22px; font-size: 16px; font-weight: 600; letter-spacing: -0.02em;
+    padding: 0 26px 0 24px; font-size: 16px; font-weight: 600; letter-spacing: -0.02em;
   }
   .sys { display: flex; align-items: center; gap: 5px; }
   .sys svg { display: block; }
   .nav {
-    height: 44px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
+    min-height: 44px; display: grid; grid-template-columns: minmax(72px, 1fr) auto minmax(72px, 1fr);
+    align-items: center; padding: 0 6px 4px;
   }
-  .nav h2 { margin: 0; text-align: center; font-size: 17px; font-weight: 600; }
+  .nav h2 { margin: 0; text-align: center; font-size: 17px; font-weight: 600; letter-spacing: -0.03em; }
   .back {
-    width: 44px; height: 44px; border: 0; background: transparent; color: #1C1C1E;
-    display: grid; place-items: center; padding: 0;
+    justify-self: start; width: auto; height: 44px; border: 0; background: transparent;
+    color: var(--blue); display: flex; align-items: center; gap: 1px; padding: 0 6px;
+    font-size: 17px; letter-spacing: -0.02em;
   }
   .screen-body { flex: 1; overflow: auto; padding-bottom: 28px; }
   .screen-body.anim { animation: push .28s ease; }
@@ -84,59 +93,58 @@
   }
   .empty b { display: block; margin-top: 8px; color: var(--ink); font-size: 17px; font-weight: 600; }
   .empty span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.55; }
-  .thread { padding: 4px 16px 12px; }
-  .thread time { display: block; text-align: center; color: var(--muted); font-size: 12px; margin: 14px 0 8px; }
+  .thread { padding: 8px 16px 20px; }
+  .thread time { display: block; text-align: center; color: var(--muted); font-size: 12px; font-weight: 500; margin: 12px 0 8px; letter-spacing: -0.01em; }
   .bubble {
-    position: relative; background: #fff; border-radius: 14px; padding: 12px 14px 14px;
-    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    position: relative; max-width: 78%; background: #E9E9EB; border-radius: 18px 18px 18px 6px;
+    padding: 10px 14px 12px;
   }
   .bubble.new { animation: rise .35s ease; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .bubble .who { display: block; color: #636366; font-size: 13px; font-weight: 600; }
-  .bubble p { margin: 8px 0 0; font-size: 16px; line-height: 1.5; }
-  .bubble a { display: inline-block; margin-top: 8px; color: #007AFF; font-size: 15px; line-height: 1.45; word-break: break-all; }
+  .bubble p { margin: 0; font-size: 17px; line-height: 1.35; letter-spacing: -0.02em; }
+  .bubble a { display: inline-block; margin-top: 6px; color: var(--blue); font-size: 17px; line-height: 1.35; letter-spacing: -0.02em; word-break: break-all; text-decoration: none; }
   .paid-flag {
-    position: absolute; top: 12px; right: 12px; font-style: normal;
-    color: var(--green); font-size: 12px; font-weight: 600;
+    display: block; margin: 8px 0 0 4px; font-style: normal;
+    color: var(--green); font-size: 13px; font-weight: 600;
   }
   .amount {
-    margin: 34px 0 36px; text-align: center;
-    font-size: 40px; font-weight: 700; letter-spacing: -0.03em; color: #111;
+    margin: 28px 16px 22px; text-align: center;
+    font-size: 40px; font-weight: 700; letter-spacing: -0.04em; color: #000;
   }
   .methods {
-    margin: 0 22px; border: 1px solid #ECECEC; border-radius: 12px; overflow: hidden; background: #fff;
+    margin: 0 16px; border-radius: 10px; overflow: hidden; background: #fff;
   }
   .method {
-    width: 100%; display: flex; align-items: center; gap: 12px;
-    padding: 15px 14px; border: 0; border-bottom: 1px solid #F2F2F2;
-    background: #fff; color: #1C1C1E; font-size: 16px; text-align: left;
+    position: relative; width: 100%; display: flex; align-items: center; gap: 12px;
+    min-height: 52px; padding: 10px 16px; border: 0;
+    background: #fff; color: #000; font-size: 17px; letter-spacing: -0.02em; text-align: left;
   }
-  .method:last-child { border-bottom: 0; }
+  .method:not(:last-child)::after {
+    content: ""; position: absolute; left: 54px; right: 0; bottom: 0; height: .5px; background: var(--sep);
+  }
   .method .name { flex: 1; }
   .pay-ico { width: 26px; height: 26px; flex: none; }
   .pay-ico svg { width: 26px; height: 26px; display: block; }
   .radio {
-    width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #D8D8D8;
-    display: grid; place-items: center; flex: none; background: #fff;
+    width: 22px; height: 22px; display: grid; place-items: center; flex: none;
   }
-  .radio.on { background: var(--red); border-color: var(--red); }
-  .pay-btn {
-    display: block; width: 248px; height: 48px; margin: 56px auto 0;
-    border: 0; border-radius: 24px; color: #fff; font-size: 17px; font-weight: 600;
-    background: linear-gradient(180deg, #FF6B64 0%, #FF3C45 100%);
+  .pay-btn, .sub-btn {
+    display: block; width: calc(100% - 32px); height: 50px; margin: 28px 16px 0;
+    border: 0; border-radius: 14px; font-size: 17px; font-weight: 600; letter-spacing: -0.02em;
   }
-  .pay-btn:active:not(:disabled) { transform: scale(.98); }
-  .pay-btn:disabled { opacity: .65; cursor: default; }
-  .sub-btn {
-    display: block; width: 248px; height: 48px; margin: 28px auto 0;
-    border: 0; border-radius: 24px; background: #F2F2F7; color: #1C1C1E;
-    font-size: 16px; font-weight: 600;
-  }
-  .sheet-note { margin: 18px 28px 0; color: var(--muted); font-size: 13px; line-height: 1.6; text-align: center; }
-  .kv { margin: 8px 22px 0; }
+  .pay-btn { background: var(--red); color: #fff; }
+  .pay-btn.blue { background: var(--blue); }
+  .pay-btn:active:not(:disabled), .sub-btn:active { opacity: .72; }
+  .pay-btn:disabled { opacity: .45; cursor: default; }
+  .sub-btn { background: #fff; color: var(--blue); }
+  .sheet-note { margin: 10px 32px 0; color: var(--muted); font-size: 13px; line-height: 1.45; text-align: center; }
+  .kv { margin: 12px 16px 0; background: #fff; border-radius: 10px; overflow: hidden; }
   .kv div {
-    display: flex; justify-content: space-between; gap: 16px;
-    padding: 14px 2px; border-bottom: 1px solid #F2F2F2; font-size: 15px;
+    position: relative; display: flex; justify-content: space-between; gap: 16px;
+    min-height: 44px; padding: 12px 16px; font-size: 17px; letter-spacing: -0.02em;
+  }
+  .kv div:not(:last-child)::after {
+    content: ""; position: absolute; left: 16px; right: 0; bottom: 0; height: .5px; background: var(--sep);
   }
   .kv dt { color: var(--muted); flex: none; }
   .kv dd { margin: 0; text-align: right; word-break: break-all; }
@@ -149,16 +157,22 @@
   .result-amt { margin: 12px 0 0; font-size: 32px; font-weight: 700; letter-spacing: -0.03em; }
   .result-method { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
   .link-box {
-    margin: 16px 22px 0; padding: 12px; border-radius: 10px; background: #F6F6F7;
-    color: #007AFF; font-size: 13px; line-height: 1.5; word-break: break-all; text-align: left;
+    margin: 16px 16px 0; padding: 14px 16px; border-radius: 10px; background: #fff;
+    color: var(--blue); font-size: 15px; line-height: 1.4; letter-spacing: -0.02em; word-break: break-all; text-align: left;
   }
   .toast {
     position: absolute; z-index: 5; left: 50%; bottom: 36px; transform: translateX(-50%);
     background: rgba(0,0,0,.78); color: #fff; font-size: 14px;
     padding: 8px 14px; border-radius: 8px; white-space: nowrap;
   }
-  @media (max-width: 430px) {
-    .device { width: 100%; height: min(780px, calc(100vh - 72px)); }
+  @media (max-width: 480px) {
+    .app { padding: 0; background: #fff; align-items: stretch; }
+    .device {
+      width: 100%; height: 100vh; padding: 0; border-radius: 0;
+      background: transparent; box-shadow: none;
+    }
+    .island, .screen::after { display: none; }
+    .screen { border-radius: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .bubble.new, .screen-body.anim { animation: none; }
@@ -168,7 +182,6 @@
 <body>
 <main class="app">
   <section class="stage">
-    <p class="stage-label">患者手机</p>
     <div class="device">
       <div class="island" aria-hidden="true"></div>
       <div class="screen" id="screen"></div>
@@ -228,10 +241,10 @@ function statusIcons() {
     + '</span>';
 }
 function chev() {
-  return '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12l7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return '<svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
-function checkIcon() {
-  return '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7.2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function checkIcon(color, size) {
+  return '<svg width="'+(size || 18)+'" height="'+(size || 18)+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7.2" fill="none" stroke="'+(color || '#fff')+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 function wechatIcon() {
   return '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#07C160"/><path fill="#fff" d="M12.1 8.6c-3.4 0-6.1 2.2-6.1 5 0 1.6.9 3 2.3 3.9l-.5 1.8 2-1c.7.2 1.4.3 2.2.3 3.4 0 6.2-2.2 6.2-5S15.5 8.6 12.1 8.6z"/><circle cx="9.8" cy="13.4" r="1" fill="#07C160"/><circle cx="14.2" cy="13.4" r="1" fill="#07C160"/><path fill="#fff" d="M20.8 14c-2.8 0-5 1.85-5 4.15S18 22.3 20.8 22.3c.5 0 1-.05 1.4-.16l1.7.85-.45-1.5c1.1-.72 1.85-1.9 1.85-3.34 0-2.3-2.2-4.15-5-4.15z"/><circle cx="19" cy="18" r=".85" fill="#07C160"/><circle cx="22.5" cy="18" r=".85" fill="#07C160"/></svg>';
@@ -252,25 +265,23 @@ function icons() {
 function smsBubble(plan, fresh) {
   const flag = plan.paid ? '<em class="paid-flag">已支付</em>' : '';
   return '<article class="bubble'+(fresh?' new':'')+'">'
-    + flag
-    + '<span class="who">互联网医院</span>'
     + '<p>您有一笔待支付的治疗方案</p>'
     + '<a href="#/pay/'+esc(plan.id)+'" data-act="open" data-id="'+esc(plan.id)+'">'+esc(payLink(plan.id))+'</a>'
-    + '</article>';
+    + '</article>' + flag;
 }
 function chrome(title, back) {
   const left = back
-    ? '<button type="button" class="back" data-act="back" aria-label="返回">'+chev()+'</button>'
+    ? '<button type="button" class="back" data-act="back" aria-label="返回'+esc(back)+'">'+chev()+'<span>'+esc(back)+'</span></button>'
     : '<span></span>';
   return '<div class="chrome"><div class="statusbar"><span data-clock>'+clock()+'</span>'+statusIcons()+'</div>'
     + '<div class="nav">'+left+'<h2>'+esc(title)+'</h2><span></span></div></div>';
 }
 function phoneHtml() {
-  if (state.screen === 'sms') return chrome('短信', false) + '<div class="screen-body">'+smsBody()+'</div>' + toastHtml();
-  if (state.screen === 'pay') return chrome('待支付', true) + '<div class="screen-body">'+payBody()+'</div>' + toastHtml();
-  if (state.screen === 'proxy') return chrome('他人代付', true) + '<div class="screen-body">'+proxyBody()+'</div>' + toastHtml();
-  if (state.screen === 'corp') return chrome('对公转账', true) + '<div class="screen-body">'+corpBody()+'</div>' + toastHtml();
-  return chrome('支付结果', true) + '<div class="screen-body">'+successBody()+'</div>' + toastHtml();
+  if (state.screen === 'sms') return chrome('互联网医院', '') + '<div class="screen-body">'+smsBody()+'</div>' + toastHtml();
+  if (state.screen === 'pay') return chrome('待支付', '信息') + '<div class="screen-body">'+payBody()+'</div>' + toastHtml();
+  if (state.screen === 'proxy') return chrome('他人代付', '待支付') + '<div class="screen-body">'+proxyBody()+'</div>' + toastHtml();
+  if (state.screen === 'corp') return chrome('对公转账', '待支付') + '<div class="screen-body">'+corpBody()+'</div>' + toastHtml();
+  return chrome('支付结果', '信息') + '<div class="screen-body">'+successBody()+'</div>' + toastHtml();
 }
 function toastHtml() {
   return state.toast ? '<div class="toast" role="status">'+esc(state.toast)+'</div>' : '';
@@ -280,7 +291,7 @@ function smsBody() {
   const sent = state.messages.filter(m => m.planId === plan.id);
   const at = sent.length ? sent[sent.length - 1].at : Date.now();
   const fresh = !!(state.justSent && sent.length);
-  return '<div class="thread"><time>'+clock(at)+'</time>'+smsBubble(plan, fresh)+'</div>';
+  return '<div class="thread"><time>今天 '+clock(at)+'</time>'+smsBubble(plan, fresh)+'</div>';
 }
 function payBody() {
   const plan = planById(state.payPlanId);
@@ -290,7 +301,7 @@ function payBody() {
     return '<button type="button" class="method" data-act="method" data-method="'+key+'" aria-pressed="'+on+'">'
       + '<span class="pay-ico">'+mark[key]+'</span>'
       + '<span class="name">'+methodName(key)+'</span>'
-      + '<span class="radio'+(on?' on':'')+'">'+(on?checkIcon():'')+'</span></button>';
+      + '<span class="radio">'+(on?checkIcon('#007AFF', 20):'')+'</span></button>';
   }).join('');
   return '<div class="amount">'+yuan(plan.amount)+'</div><div class="methods">'+rows+'</div>'
     + '<button type="button" class="pay-btn" data-act="confirm"'+(state.paying?' disabled':'')+'>'+(state.paying?'支付中…':'立即支付')+'</button>';
@@ -321,11 +332,11 @@ function successBody() {
   const title = state.freshPay ? '支付成功' : '已支付';
   const when = plan.paidAt ? ' · '+clock(plan.paidAt) : '';
   const via = plan.paidMethod === 'alipay' ? '支付宝' : '微信支付';
-  return '<div class="result"><div class="ok-mark">'+checkIcon().replace('width="12" height="12"', 'width="32" height="32"')+'</div>'
+  return '<div class="result"><div class="ok-mark">'+checkIcon('#fff', 32)+'</div>'
     + '<h3>'+title+'</h3>'
     + '<p class="result-amt">'+yuan(plan.amount)+'</p>'
     + '<p class="result-method">'+esc(via)+when+'</p>'
-    + '<button type="button" class="pay-btn" data-act="done">完成</button></div>';
+    + '<button type="button" class="pay-btn blue" data-act="done">完成</button></div>';
 }
 
 function paintPhone() {
@@ -333,7 +344,7 @@ function paintPhone() {
   state.anim = '';
   const just = state.justSent;
   const screen = document.getElementById('screen');
-  screen.classList.toggle('is-pay', state.screen !== 'sms');
+  screen.classList.toggle('is-group', state.screen !== 'sms');
   screen.innerHTML = phoneHtml();
   state.justSent = false;
   const body = screen.querySelector('.screen-body');
