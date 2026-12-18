@@ -36,7 +36,7 @@
     background: #f2f3f5;
   }
   .sider {
-    width: 220px;
+    width: 260px;
     flex: none;
     background: #fff;
     border-right: 1px solid #ebeef5;
@@ -48,6 +48,8 @@
     display: flex;
     align-items: center;
     padding: 0 20px;
+    line-height: 22px;
+    white-space: nowrap;
     border: 0;
     background: transparent;
     color: #303133;
@@ -324,6 +326,8 @@
   <aside class="sider" aria-label="页面">
     <button type="button" class="sider-item" data-act="nav" data-page="sms" aria-current="page">短信推送</button>
     <button type="button" class="sider-item" data-act="nav" data-page="wx">微信推送</button>
+    <button type="button" class="sider-item" data-act="nav" data-page="sms-norx">短信推送不显示处方信息</button>
+    <button type="button" class="sider-item" data-act="nav" data-page="wx-norx">微信推送不显示处方信息</button>
   </aside>
   <section class="stage">
     <div class="device">
@@ -462,11 +466,20 @@ function micIcon() {
 function sendIcon() {
   return '<button type="button" class="composer-send" data-act="composeSend" aria-label="发送"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 19V6M7 10.5L12 5.5l5 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
 }
+const PAGES = [
+  { id:'sms', name:'短信推送', kind:'sms', hideRx:false },
+  { id:'wx', name:'微信推送', kind:'wx', hideRx:false },
+  { id:'sms-norx', name:'短信推送不显示处方信息', kind:'sms', hideRx:true },
+  { id:'wx-norx', name:'微信推送不显示处方信息', kind:'wx', hideRx:true }
+];
+function pageById(id) { return PAGES.find(p => p.id === id) || PAGES[0]; }
+function currentPage() { return pageById(state.channel); }
+function isWx() { return currentPage().kind === 'wx'; }
 function homeScreen() {
-  return state.channel === 'wx' ? 'wx' : 'sms';
+  return isWx() ? 'wx' : 'sms';
 }
 function backLabel() {
-  return state.channel === 'wx' ? '微信' : '信息';
+  return isWx() ? '微信' : '信息';
 }
 function wxClock(ts) {
   const d = ts ? new Date(ts) : new Date();
@@ -553,6 +566,10 @@ function orderBody() {
     '<div class="rx"><div class="rx-top"><b>'+esc(item.name)+'</b><span>'+esc(item.meta)+'</span></div>'
     + '<p>'+esc(item.detail)+'</p><p class="usage">'+esc(item.usage)+'</p></div>'
   ).join('');
+  const rxBrief = plan.rx.map(item => {
+    const dose = String(item.meta).indexOf('剂') >= 0 ? '剂数' : '次数';
+    return field(dose, item.meta) + field('用法', item.usage);
+  }).join('');
   const pharmacy = '<div class="who"><b>'+esc(plan.pharmacy.name)+'</b><span>'+esc(plan.pharmacy.addr)+'</span><span>'+esc(plan.pharmacy.note)+'</span></div>';
   const ship = '<div class="who"><b>'+esc(plan.ship.name)+'  '+esc(plan.ship.phone)+'</b><span>'+esc(plan.ship.addr)+'</span></div>';
   return '<div class="order">'
@@ -560,7 +577,9 @@ function orderBody() {
     + '<section class="card"><h3>药房信息</h3>'+pharmacy+'</section>'
     + '<section class="card"><h3>收货地址</h3>'+ship+'</section>'
     + '<section class="card"><h3>门诊病历</h3>'+record+'</section>'
-    + '<section class="card"><h3>处方信息</h3><p class="rx-no">'+esc(plan.title)+' · '+esc(plan.rxNo)+'</p>'+rx+'</section>'
+    + (currentPage().hideRx
+      ? '<section class="card"><h3>用法用量</h3>'+rxBrief+'</section>'
+      : '<section class="card"><h3>处方信息</h3><p class="rx-no">'+esc(plan.title)+' · '+esc(plan.rxNo)+'</p>'+rx+'</section>')
     + '</div>';
 }
 function orderFoot() {
@@ -571,8 +590,8 @@ function orderFoot() {
 function payBody() {
   const plan = planById(state.payPlanId);
   const mark = icons();
-  if (state.channel === 'wx' && state.method === 'alipay') state.method = 'wechat';
-  const keys = state.channel === 'wx' ? ['wechat','proxy'] : ['wechat','alipay','proxy'];
+  if (isWx() && state.method === 'alipay') state.method = 'wechat';
+  const keys = isWx() ? ['wechat','proxy'] : ['wechat','alipay','proxy'];
   const rows = keys.map(key => {
     const on = state.method === key;
     return '<button type="button" class="method" data-act="method" data-method="'+key+'" aria-pressed="'+on+'">'
@@ -623,7 +642,7 @@ function paintSider() {
     if (el.dataset.page === state.channel) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
-  document.title = state.channel === 'wx' ? '微信推送' : '短信推送';
+  document.title = currentPage().name;
 }
 function paint() {
   paintSider();
@@ -731,13 +750,13 @@ document.body.addEventListener('click', e => {
     return;
   }
   if (act === 'nav') {
-    const page = el.dataset.page === 'wx' ? 'wx' : 'sms';
+    const page = pageById(el.dataset.page).id;
     clearTimeout(payTimer);
     state.paying = false;
     state.toast = '';
     state.freshPay = false;
     state.channel = page;
-    state.screen = page;
+    state.screen = homeScreen();
     paint();
     return;
   }
