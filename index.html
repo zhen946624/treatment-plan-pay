@@ -96,16 +96,16 @@
   .thread { padding: 8px 16px 20px; }
   .thread time { display: block; text-align: center; color: var(--muted); font-size: 12px; font-weight: 500; margin: 12px 0 8px; letter-spacing: -0.01em; }
   .bubble {
-    position: relative; max-width: 78%; background: #E9E9EB; border-radius: 18px 18px 18px 6px;
-    padding: 10px 14px 12px;
+    position: relative; max-width: 78%; margin-left: auto; background: #34C759; color: #fff;
+    border-radius: 18px 18px 6px 18px; padding: 10px 14px 12px;
   }
   .bubble.new { animation: rise .35s ease; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .bubble p { margin: 0; font-size: 17px; line-height: 1.35; letter-spacing: -0.02em; }
-  .bubble a { display: inline-block; margin-top: 6px; color: var(--blue); font-size: 17px; line-height: 1.35; letter-spacing: -0.02em; word-break: break-all; text-decoration: none; }
+  .bubble a { display: inline-block; margin-top: 6px; color: #fff; font-size: 17px; line-height: 1.35; letter-spacing: -0.02em; word-break: break-all; text-decoration: underline; text-underline-offset: 2px; }
   .paid-flag {
-    display: block; margin: 8px 0 0 4px; font-style: normal;
-    color: var(--green); font-size: 13px; font-weight: 600;
+    display: block; margin: 8px 4px 0 auto; width: fit-content; font-style: normal;
+    color: var(--muted); font-size: 13px; font-weight: 500;
   }
   .amount {
     margin: 28px 16px 22px; text-align: center;
