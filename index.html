@@ -322,27 +322,26 @@ function staffHtml() {
       }).join('')+'</ul>'
     : '';
   return '<p class="brand">互联网医院</p><h1>发送支付短信</h1>'
-    + '<p class="lead">选择一笔待支付的治疗方案，把短信发给患者。正文第一行是「您有一笔待支付的治疗方案」，下一行是支付链接。</p>'
+    + '<p class="lead">选择一笔待支付的治疗方案，把短信发给患者。短信在右侧手机里，第一行是「您有一笔待支付的治疗方案」，下一行是支付链接。</p>'
     + '<div class="sec"><span>待支付方案</span><span>'+waiting+' 笔</span></div>'
     + '<div class="plans">'+cards+'</div>'
     + '<div class="sec"><span>接收手机</span></div>'
     + '<label class="field"><input data-field="phone" inputmode="numeric" autocomplete="off" spellcheck="false" value="'+esc(state.phone)+'" placeholder="11 位手机号"></label>'
     + '<p class="err" id="phoneErr">'+esc(state.phoneError)+'</p>'
-    + '<div class="sec"><span>短信内容</span><span>1 条</span></div>'
-    + '<div class="preview" id="smsPreview">'+previewInner(plan)+'</div>'
-    + '<p class="hint">点预览里的链接，或发送后在患者手机的短信里点开。</p>'
     + '<p class="notice" id="notice">'+esc(state.notice)+'</p>'
     + '<button type="button" class="send" data-act="send"'+(plan.paid?' disabled':'')+'>'+(plan.paid?'该方案已支付':'发送短信')+'</button>'
     + log
     + '<p class="fine">原型页面，不会发出真实短信，也不会产生真实扣款。</p>';
 }
-function previewInner(plan) {
-  const link = payLink(plan.id);
-  return '<div class="from">互联网医院 · 短信</div>'
-    + '<p class="body">您有一笔待支付的治疗方案</p>'
-    + '<a href="#/pay/'+esc(plan.id)+'" data-act="open" data-id="'+esc(plan.id)+'">'+esc(link)+'</a>';
+function smsBubble(plan, fresh) {
+  const flag = plan.paid ? '<em class="paid-flag">已支付</em>' : '';
+  return '<article class="bubble'+(fresh?' new':'')+'">'
+    + flag
+    + '<span class="who">互联网医院</span>'
+    + '<p>您有一笔待支付的治疗方案</p>'
+    + '<a href="#/pay/'+esc(plan.id)+'" data-act="open" data-id="'+esc(plan.id)+'">'+esc(payLink(plan.id))+'</a>'
+    + '</article>';
 }
-
 function chrome(title, back) {
   const left = back
     ? '<button type="button" class="back" data-act="back" aria-label="返回">'+chev()+'</button>'
@@ -361,20 +360,11 @@ function toastHtml() {
   return state.toast ? '<div class="toast" role="status">'+esc(state.toast)+'</div>' : '';
 }
 function smsBody() {
-  if (!state.messages.length) {
-    return '<div class="empty"><b>还没有短信</b><span>发送后点开短信里的链接，即可支付。</span></div>';
-  }
-  return '<div class="thread">'+state.messages.map((m, i) => {
-    const p = planById(m.planId);
-    const fresh = state.justSent && i === state.messages.length - 1;
-    const flag = p.paid ? '<em class="paid-flag">已支付</em>' : '';
-    return '<time>'+clock(m.at)+'</time><article class="bubble'+(fresh?' new':'')+'">'
-      + flag
-      + '<span class="who">互联网医院</span>'
-      + '<p>您有一笔待支付的治疗方案</p>'
-      + '<a href="#/pay/'+esc(p.id)+'" data-act="open" data-id="'+esc(p.id)+'">'+esc(payLink(p.id))+'</a>'
-      + '</article>';
-  }).join('')+'</div>';
+  const plan = currentPlan();
+  const sent = state.messages.filter(m => m.planId === plan.id);
+  const at = sent.length ? sent[sent.length - 1].at : Date.now();
+  const fresh = !!(state.justSent && sent.length);
+  return '<div class="thread"><time>'+clock(at)+'</time>'+smsBubble(plan, fresh)+'</div>';
 }
 function payBody() {
   const plan = planById(state.payPlanId);
@@ -549,7 +539,11 @@ document.body.addEventListener('click', e => {
     state.phone = p.phone;
     state.phoneError = '';
     state.notice = '';
-    paintStaff();
+    clearTimeout(payTimer);
+    state.paying = false;
+    state.freshPay = false;
+    state.screen = 'sms';
+    paint();
     return;
   }
   if (act === 'send') { sendSms(); return; }
