@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>短信支付</title>
+<title>短信推送</title>
 <style>
   :root {
     --bg: #E5E5EA;
@@ -322,7 +322,7 @@
 <body>
 <main class="app">
   <aside class="sider" aria-label="页面">
-    <button type="button" class="sider-item" data-act="nav" data-page="sms" aria-current="page">短信支付</button>
+    <button type="button" class="sider-item" data-act="nav" data-page="sms" aria-current="page">短信推送</button>
     <button type="button" class="sider-item" data-act="nav" data-page="wx">微信推送</button>
   </aside>
   <section class="stage">
@@ -623,7 +623,7 @@ function paintSider() {
     if (el.dataset.page === state.channel) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
-  document.title = state.channel === 'wx' ? '微信推送' : '短信支付';
+  document.title = state.channel === 'wx' ? '微信推送' : '短信推送';
 }
 function paint() {
   paintSider();
