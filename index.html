@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>互联网医院</title>
+<title>短信支付</title>
 <style>
   :root {
     --bg: #E5E5EA;
@@ -32,13 +32,43 @@
   .app {
     min-height: 100vh;
     display: flex;
+    align-items: stretch;
+    background: #f2f3f5;
+  }
+  .sider {
+    width: 220px;
+    flex: none;
+    background: #fff;
+    border-right: 1px solid #ebeef5;
+    padding-top: 8px;
+  }
+  .sider-item {
+    width: 100%;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    border: 0;
+    background: transparent;
+    color: #303133;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-align: left;
+  }
+  .sider-item[aria-current="page"] {
+    background: #ecf5ff;
+    color: #409EFF;
+  }
+  .sider-item:hover { background: #ecf5ff; }
+  .stage {
+    flex: 1;
+    min-width: 0;
+    display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px 16px;
-    background:
-      radial-gradient(1200px 700px at 50% 40%, #F2F2F7 0%, #E5E5EA 55%, #D1D1D6 100%);
+    background: radial-gradient(1200px 700px at 50% 40%, #F2F2F7 0%, #E5E5EA 55%, #D1D1D6 100%);
   }
-  .stage { position: static; }
   .device {
     width: 390px; height: min(844px, calc(100vh - 48px)); padding: 12px; position: relative;
     background: #1C1C1E; border-radius: 54px;
@@ -64,7 +94,6 @@
     background: rgba(255,255,255,.82);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border-bottom: .5px solid var(--sep);
   }
   .screen.is-group .chrome { background: rgba(242,242,247,.82); }
   .statusbar {
@@ -83,7 +112,7 @@
     color: var(--blue); display: flex; align-items: center; gap: 1px; padding: 0 6px;
     font-size: 17px; letter-spacing: -0.02em;
   }
-  .screen-body { flex: 1; overflow: auto; padding-bottom: 28px; }
+  .screen-body { flex: 1; overflow: auto; padding-bottom: 8px; }
   .screen-body.anim { animation: push .28s ease; }
   @keyframes push { from { transform: translateX(28px); opacity: .35; } to { transform: none; opacity: 1; } }
   .empty {
@@ -96,15 +125,37 @@
   .thread { padding: 8px 16px 20px; }
   .thread time { display: block; text-align: center; color: var(--muted); font-size: 12px; font-weight: 500; margin: 12px 0 8px; letter-spacing: -0.01em; }
   .bubble {
-    position: relative; max-width: 78%; margin-left: auto; background: #34C759; color: #fff;
-    border-radius: 18px 18px 6px 18px; padding: 10px 14px 12px;
+    position: relative; max-width: 78%; margin-right: auto; background: #E9E9EB; color: #000;
+    border-radius: 18px 18px 18px 6px; padding: 10px 14px 12px;
   }
   .bubble.new { animation: rise .35s ease; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .bubble p { margin: 0; font-size: 17px; line-height: 1.35; letter-spacing: -0.02em; }
-  .bubble a { display: inline-block; margin-top: 6px; color: #fff; font-size: 17px; line-height: 1.35; letter-spacing: -0.02em; word-break: break-all; text-decoration: underline; text-underline-offset: 2px; }
+  .bubble a { display: inline-block; margin-top: 6px; color: var(--blue); font-size: 17px; line-height: 1.35; letter-spacing: -0.02em; word-break: break-all; text-decoration: none; }
+  .bubble.out {
+    margin-right: 0; margin-left: auto; background: #34C759; color: #fff;
+    border-radius: 18px 18px 6px 18px;
+  }
+  .composer {
+    flex: none; display: flex; align-items: flex-end; gap: 8px;
+    padding: 6px 10px 26px; background: rgba(255,255,255,.94);
+  }
+  .composer-plus, .composer-send, .composer-mic {
+    width: 34px; height: 34px; border-radius: 50%; border: 0; flex: none;
+    display: grid; place-items: center; margin-bottom: 1px; padding: 0;
+  }
+  .composer-plus { background: transparent; color: #8E8E93; }
+  .composer-plus svg, .composer-mic svg, .composer-send svg { display: block; }
+  .composer-input {
+    flex: 1; min-width: 0; height: 36px; border: .5px solid rgba(60,60,67,.29);
+    border-radius: 18px; background: #fff; padding: 0 14px; font-size: 17px;
+    letter-spacing: -0.02em; color: #000;
+  }
+  .composer-input::placeholder { color: #8E8E93; }
+  .composer-send { background: var(--blue); }
+  .composer-mic { background: transparent; color: #8E8E93; }
   .paid-flag {
-    display: block; margin: 8px 4px 0 auto; width: fit-content; font-style: normal;
+    display: block; margin: 8px 0 0 4px; width: fit-content; font-style: normal;
     color: var(--muted); font-size: 13px; font-weight: 500;
   }
   .amount {
@@ -148,6 +199,49 @@
   }
   .kv dt { color: var(--muted); flex: none; }
   .kv dd { margin: 0; text-align: right; word-break: break-all; }
+  .order { padding: 12px 16px 8px; }
+  .card { margin: 0 0 12px; background: #fff; border-radius: 10px; overflow: hidden; }
+  .card h3 {
+    margin: 0; padding: 14px 16px 8px;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0;
+  }
+  .card h3 time {
+    font-size: 13px; font-weight: 400; color: #3A3A3C; letter-spacing: -0.01em; white-space: nowrap;
+  }
+  .who { padding: 0 16px 14px; }
+  .who b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+  .who span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.45; color: #3A3A3C; }
+  .field { position: relative; padding: 12px 16px; }
+  .field:not(:last-child)::after {
+    content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px;
+    background: rgba(60, 60, 67, .16); transform: scaleY(.5); transform-origin: center bottom;
+  }
+  .field dt { font-size: 13px; color: var(--muted); }
+  .field dd { margin: 3px 0 0; font-size: 16px; line-height: 1.45; letter-spacing: -0.02em; }
+  .rx { position: relative; padding: 10px 16px 12px; }
+  .rx:not(:last-child)::after {
+    content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px;
+    background: rgba(60, 60, 67, .16); transform: scaleY(.5); transform-origin: center bottom;
+  }
+  .rx-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .rx-top b { font-size: 16px; font-weight: 600; }
+  .rx-top span { flex: none; color: var(--muted); font-size: 14px; }
+  .rx p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: #3A3A3C; }
+  .rx .usage { color: var(--muted); }
+  .rx-no { margin: 0; padding: 0 16px 2px; font-size: 15px; font-weight: 600; }
+  .order-foot {
+    flex: none; display: flex; align-items: center; gap: 12px;
+    padding: 8px 16px 26px; background: rgba(255,255,255,.94);
+    border-top: .5px solid rgba(60,60,67,.18);
+  }
+  .order-sum { flex: 1; color: var(--muted); font-size: 13px; }
+  .order-sum b { display: block; margin-top: 1px; color: #000; font-size: 20px; letter-spacing: -0.03em; }
+  .order-go {
+    height: 44px; padding: 0 22px; border: 0; border-radius: 22px;
+    background: var(--red); color: #fff; font-size: 16px; font-weight: 600;
+  }
+  .order-go:active { opacity: .72; }
   .result { text-align: center; padding-top: 48px; }
   .ok-mark {
     width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 50%;
@@ -165,8 +259,54 @@
     background: rgba(0,0,0,.78); color: #fff; font-size: 14px;
     padding: 8px 14px; border-radius: 8px; white-space: nowrap;
   }
+  .screen.is-wx { background: #EDEDED; }
+  .screen.is-wx .chrome { background: #EDEDED; }
+  .wx-nav h2 { font-weight: 500; }
+  .wx-back, .wx-more {
+    width: 44px; height: 44px; display: grid; place-items: center; color: #111;
+  }
+  .wx-back { justify-self: start; }
+  .wx-more { justify-self: end; }
+  .wx-thread { padding: 6px 0 16px; }
+  .wx-time {
+    display: table; margin: 10px auto 14px; padding: 2px 6px;
+    background: #DADADA; color: #fff; font-size: 12px; border-radius: 3px; letter-spacing: 0;
+  }
+  .wx-row { display: flex; align-items: flex-start; gap: 8px; padding: 0 12px; }
+  .wx-avatar { width: 40px; height: 40px; flex: none; }
+  .wx-avatar svg { width: 40px; height: 40px; display: block; }
+  .wx-bubble {
+    position: relative; max-width: 268px; background: #fff; color: #111;
+    border-radius: 4px; padding: 12px 12px 14px;
+  }
+  .wx-bubble::before {
+    content: ""; position: absolute; left: -6px; top: 14px;
+    border: 6px solid transparent; border-right-color: #fff; border-left: 0;
+  }
+  .wx-bubble strong { display: block; font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .wx-bubble p { margin: 8px 0 0; font-size: 16px; line-height: 1.45; }
+  .wx-bubble a {
+    display: inline-block; margin-top: 8px; color: #576B95; font-size: 16px;
+    line-height: 1.45; overflow-wrap: break-word; text-decoration: none;
+  }
+  .wx-paid { margin: 8px 0 0 60px; }
+  .wx-bar {
+    flex: none; background: #F7F7F7; border-top: .5px solid #D6D6D6; padding-bottom: 22px;
+  }
+  .wx-menu { height: 50px; display: flex; align-items: stretch; }
+  .wx-key {
+    width: 52px; flex: none; display: grid; place-items: center; color: #191919;
+    border-right: .5px solid #E5E5E5;
+  }
+  .wx-menu button {
+    flex: 1; min-width: 0; border: 0; border-right: .5px solid #E5E5E5;
+    background: transparent; color: #111; font-size: 15px;
+  }
+  .wx-menu button:last-child { border-right: 0; }
   @media (max-width: 480px) {
-    .app { padding: 0; background: #fff; align-items: stretch; }
+    .sider { display: none; }
+    .app { background: #fff; }
+    .stage { background: #fff; }
     .device {
       width: 100%; height: 100vh; padding: 0; border-radius: 0;
       background: transparent; box-shadow: none;
@@ -181,6 +321,10 @@
 </head>
 <body>
 <main class="app">
+  <aside class="sider" aria-label="页面">
+    <button type="button" class="sider-item" data-act="nav" data-page="sms" aria-current="page">短信支付</button>
+    <button type="button" class="sider-item" data-act="nav" data-page="wx">微信推送</button>
+  </aside>
   <section class="stage">
     <div class="device">
       <div class="island" aria-hidden="true"></div>
@@ -190,9 +334,41 @@
 </main>
 <script>
 const PLANS = [
-  { id:'ZL20261218001', patient:'周晚晴', gender:'女', age:34, title:'失眠调理方案', items:'针灸 4 次 · 中药 7 剂', dept:'中医内科', doctor:'赵闻川', amount:233.1, phone:'13812348821', paid:false },
-  { id:'ZL20261218018', patient:'陈予安', gender:'男', age:41, title:'颈腰椎康复方案', items:'推拿 6 次 · 理疗 3 次', dept:'康复医学科', doctor:'孙启明', amount:860, phone:'13900067210', paid:false },
-  { id:'ZL20261218027', patient:'苏清禾', gender:'女', age:28, title:'脾胃调理方案', items:'中药 14 剂 · 随访 2 次', dept:'脾胃病科', doctor:'林知衡', amount:1260, phone:'13677882045', paid:false }
+  {
+    id:'ZL20261218001', patient:'周晚晴', gender:'女', age:34, title:'失眠调理方案', items:'针灸 4 次 · 中药 7 剂',
+    dept:'中医内科', doctor:'赵闻川', doctorTitle:'主任医师', orderedAt:'2026-12-18 09:30', amount:233.1, phone:'13812348821', paid:false,
+    rxNo:'CF20261218001',
+    record:{ date:'2026-12-18', chief:'失眠多梦 2 月余', history:'入睡困难，夜间易醒，醒后难再入睡。伴心悸、乏力，纳可，二便调。舌淡苔薄，脉细。', diagnosis:'不寐（心脾两虚证）', advice:'规律作息，睡前少用手机，忌浓茶、咖啡。' },
+    rx:[
+      { name:'酸枣仁汤加减', meta:'7 剂', detail:'酸枣仁 15g、茯苓 10g、知母 6g、川芎 6g、甘草 3g', usage:'每日 1 剂，水煎 400ml，分早晚温服' },
+      { name:'针刺治疗', meta:'4 次', detail:'神门、三阴交、百会、安眠', usage:'隔日 1 次，每次 30 分钟' }
+    ],
+    pharmacy:{ name:'互联网医院智慧中药房', addr:'杭州市西湖区文三路 259 号门诊楼 1 层', note:'代煎配送，预计 1–2 日送达' },
+    ship:{ name:'周晚晴', phone:'13812348821', addr:'浙江省杭州市西湖区学院路 88 号翠苑一区 3 幢 601 室' }
+  },
+  {
+    id:'ZL20261218018', patient:'陈予安', gender:'男', age:41, title:'颈腰椎康复方案', items:'推拿 6 次 · 理疗 3 次',
+    dept:'康复医学科', doctor:'孙启明', doctorTitle:'副主任医师', orderedAt:'2026-12-18 10:15', amount:860, phone:'13900067210', paid:false,
+    rxNo:'CF20261218018',
+    record:{ date:'2026-12-18', chief:'颈肩腰背疼痛 3 月', history:'久坐后加重，活动后稍缓，无下肢麻木。', diagnosis:'项痹、腰痛', advice:'避免久坐，加强颈腰锻炼。' },
+    rx:[
+      { name:'推拿治疗', meta:'6 次', detail:'颈肩、腰背松解', usage:'隔日 1 次' },
+      { name:'物理治疗', meta:'3 次', detail:'中频脉冲', usage:'推拿后进行' }
+    ],
+    pharmacy:{ name:'互联网医院康复药房', addr:'杭州市西湖区文三路 259 号康复楼 2 层', note:'治疗项目由康复医学科执行' },
+    ship:{ name:'陈予安', phone:'13900067210', addr:'浙江省杭州市拱墅区莫干山路 100 号 2 幢 1502 室' }
+  },
+  {
+    id:'ZL20261218027', patient:'苏清禾', gender:'女', age:28, title:'脾胃调理方案', items:'中药 14 剂 · 随访 2 次',
+    dept:'脾胃病科', doctor:'林知衡', doctorTitle:'主治医师', orderedAt:'2026-12-17 14:20', amount:1260, phone:'13677882045', paid:false,
+    rxNo:'CF20261218027',
+    record:{ date:'2026-12-17', chief:'胃脘胀满 1 月', history:'餐后胀满，嗳气，大便偏溏。', diagnosis:'胃痞（脾胃虚弱证）', advice:'饮食规律，少食生冷。' },
+    rx:[
+      { name:'香砂六君子汤加减', meta:'14 剂', detail:'党参 10g、白术 10g、茯苓 10g、陈皮 6g、木香 6g、砂仁 3g、甘草 3g', usage:'每日 1 剂，水煎分 2 次温服' }
+    ],
+    pharmacy:{ name:'互联网医院智慧中药房', addr:'杭州市西湖区文三路 259 号门诊楼 1 层', note:'代煎配送，预计 1–2 日送达' },
+    ship:{ name:'苏清禾', phone:'13677882045', addr:'浙江省杭州市滨江区江南大道 388 号 8 幢 902 室' }
+  }
 ];
 const state = {
   planId: PLANS[0].id,
@@ -200,6 +376,10 @@ const state = {
   phoneError: '',
   notice: '',
   messages: [],
+  replies: [],
+  draft: '',
+  justReply: false,
+  channel: 'sms',
   screen: 'sms',
   method: 'wechat',
   payPlanId: null,
@@ -231,7 +411,7 @@ function clock(ts) {
   return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
 function methodName(key) {
-  return { wechat:'微信支付', alipay:'支付宝', proxy:'他人代付', corp:'对公转账' }[key] || '';
+  return { wechat:'微信支付', alipay:'支付宝', proxy:'他人代付' }[key] || '';
 }
 function statusIcons() {
   return '<span class="sys" aria-hidden="true">'
@@ -255,11 +435,8 @@ function alipayIcon() {
 function proxyIcon() {
   return '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#FF5A36"/><circle cx="16" cy="12" r="4" fill="#fff"/><path fill="#fff" d="M8.2 24.2c1.1-3.8 4-5.8 7.8-5.8s6.7 2 7.8 5.8H8.2z"/></svg>';
 }
-function corpIcon() {
-  return '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#FF9F0A"/><path fill="#fff" d="M6 14.2L16 7l10 7.2V15H6v-.8z"/><rect x="8" y="15" width="16" height="9" fill="#fff"/><rect x="11" y="17.5" width="2.2" height="4.2" fill="#FF9F0A"/><rect x="14.9" y="17.5" width="2.2" height="4.2" fill="#FF9F0A"/><rect x="18.8" y="17.5" width="2.2" height="4.2" fill="#FF9F0A"/></svg>';
-}
 function icons() {
-  return { wechat: wechatIcon(), alipay: alipayIcon(), proxy: proxyIcon(), corp: corpIcon() };
+  return { wechat: wechatIcon(), alipay: alipayIcon(), proxy: proxyIcon() };
 }
 
 function smsBubble(plan, fresh) {
@@ -276,12 +453,75 @@ function chrome(title, back) {
   return '<div class="chrome"><div class="statusbar"><span data-clock>'+clock()+'</span>'+statusIcons()+'</div>'
     + '<div class="nav">'+left+'<h2>'+esc(title)+'</h2><span></span></div></div>';
 }
+function plusIcon() {
+  return '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 9.2v9.6M9.2 14h9.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+}
+function micIcon() {
+  return '<span class="composer-mic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.2M9 20.2h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>';
+}
+function sendIcon() {
+  return '<button type="button" class="composer-send" data-act="composeSend" aria-label="发送"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 19V6M7 10.5L12 5.5l5 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+}
+function homeScreen() {
+  return state.channel === 'wx' ? 'wx' : 'sms';
+}
+function backLabel() {
+  return state.channel === 'wx' ? '微信' : '信息';
+}
+function wxClock(ts) {
+  const d = ts ? new Date(ts) : new Date();
+  const h = d.getHours();
+  const m = String(d.getMinutes()).padStart(2, '0');
+  const ap = h < 12 ? '上午' : '下午';
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return ap + ' ' + hh + ':' + m;
+}
+function wxAvatar() {
+  return '<span class="wx-avatar" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="6" fill="#07C160"/><path d="M18 9h4v22h-4zM9 18h22v4H9z" fill="#fff"/></svg></span>';
+}
+function wxKeyIcon() {
+  return '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 12h.01M11 12h.01M15 12h.01M8 15h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+}
+function wxPersonIcon() {
+  return '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.2 17.2c.9-2.1 2.6-3.1 4.8-3.1s3.9 1 4.8 3.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+}
+function wxChrome() {
+  return '<div class="chrome wx-chrome"><div class="statusbar"><span data-clock>'+clock()+'</span>'+statusIcons()+'</div>'
+    + '<div class="nav wx-nav"><span class="wx-back">'+chev()+'</span><h2>互联网医院</h2><span class="wx-more">'+wxPersonIcon()+'</span></div></div>';
+}
+function wxBody() {
+  const plan = currentPlan();
+  const flag = plan.paid ? '<em class="paid-flag wx-paid">已支付</em>' : '';
+  return '<div class="wx-thread"><time class="wx-time">'+wxClock()+'</time>'
+    + '<div class="wx-row">'+wxAvatar()
+    + '<article class="wx-bubble">'
+    + '<strong>待支付通知</strong>'
+    + '<p>您有一笔待支付的治疗方案</p>'
+    + '<a href="#/pay/'+esc(plan.id)+'" data-act="open" data-id="'+esc(plan.id)+'">'+esc(payLink(plan.id)).replace(/\//g, '/<wbr>')+'</a>'
+    + '</article></div>'+flag+'</div>';
+}
+function wxMenu() {
+  return '<div class="wx-bar"><div class="wx-menu"><span class="wx-key">'+wxKeyIcon()+'</span>'
+    + '<button type="button" data-act="wxMenu">就诊服务</button>'
+    + '<button type="button" data-act="wxMenu">缴费记录</button>'
+    + '<button type="button" data-act="wxMenu">个人中心</button>'
+    + '</div></div>';
+}
+function composerHtml() {
+  const has = String(state.draft || '').trim().length > 0;
+  return '<form class="composer">'
+    + '<button type="button" class="composer-plus" aria-label="更多">'+plusIcon()+'</button>'
+    + '<input class="composer-input" data-field="draft" placeholder="信息" enterkeyhint="send" value="'+esc(state.draft || '')+'" autocomplete="off">'
+    + '<span data-composer-action>'+(has ? sendIcon() : micIcon())+'</span>'
+    + '</form>';
+}
 function phoneHtml() {
-  if (state.screen === 'sms') return chrome('互联网医院', '') + '<div class="screen-body">'+smsBody()+'</div>' + toastHtml();
-  if (state.screen === 'pay') return chrome('待支付', '信息') + '<div class="screen-body">'+payBody()+'</div>' + toastHtml();
+  if (state.screen === 'sms') return chrome('互联网医院', '') + '<div class="screen-body">'+smsBody()+'</div>' + composerHtml() + toastHtml();
+  if (state.screen === 'wx') return wxChrome() + '<div class="screen-body">'+wxBody()+'</div>' + wxMenu() + toastHtml();
+  if (state.screen === 'order') return chrome('确定订单', backLabel()) + '<div class="screen-body">'+orderBody()+'</div>' + orderFoot() + toastHtml();
+  if (state.screen === 'pay') return chrome('待支付', '确定订单') + '<div class="screen-body">'+payBody()+'</div>' + toastHtml();
   if (state.screen === 'proxy') return chrome('他人代付', '待支付') + '<div class="screen-body">'+proxyBody()+'</div>' + toastHtml();
-  if (state.screen === 'corp') return chrome('对公转账', '待支付') + '<div class="screen-body">'+corpBody()+'</div>' + toastHtml();
-  return chrome('支付结果', '信息') + '<div class="screen-body">'+successBody()+'</div>' + toastHtml();
+  return chrome('支付结果', backLabel()) + '<div class="screen-body">'+successBody()+'</div>' + toastHtml();
 }
 function toastHtml() {
   return state.toast ? '<div class="toast" role="status">'+esc(state.toast)+'</div>' : '';
@@ -291,12 +531,47 @@ function smsBody() {
   const sent = state.messages.filter(m => m.planId === plan.id);
   const at = sent.length ? sent[sent.length - 1].at : Date.now();
   const fresh = !!(state.justSent && sent.length);
-  return '<div class="thread"><time>今天 '+clock(at)+'</time>'+smsBubble(plan, fresh)+'</div>';
+  const replies = state.replies.map((r, i) => {
+    const isNew = state.justReply && i === state.replies.length - 1;
+    return '<article class="bubble out'+(isNew?' new':'')+'"><p>'+esc(r.text)+'</p></article>';
+  }).join('');
+  return '<div class="thread"><time>今天 '+clock(at)+'</time>'+smsBubble(plan, fresh)+replies+'</div>';
+}
+function field(label, value) {
+  return '<div class="field"><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>';
+}
+function orderBody() {
+  const plan = planById(state.payPlanId);
+  const rec = plan.record;
+  const doctor = '<div class="who"><b>'+esc(plan.doctor)+'</b><span>'+esc(plan.doctorTitle)+' · '+esc(plan.dept)+'</span><span>互联网医院</span></div>';
+  const record = field('患者', plan.patient+'  '+plan.gender+'  '+plan.age+' 岁')
+    + field('主诉', rec.chief)
+    + field('现病史', rec.history)
+    + field('诊断', rec.diagnosis)
+    + field('医嘱', rec.advice);
+  const rx = plan.rx.map(item =>
+    '<div class="rx"><div class="rx-top"><b>'+esc(item.name)+'</b><span>'+esc(item.meta)+'</span></div>'
+    + '<p>'+esc(item.detail)+'</p><p class="usage">'+esc(item.usage)+'</p></div>'
+  ).join('');
+  const pharmacy = '<div class="who"><b>'+esc(plan.pharmacy.name)+'</b><span>'+esc(plan.pharmacy.addr)+'</span><span>'+esc(plan.pharmacy.note)+'</span></div>';
+  const ship = '<div class="who"><b>'+esc(plan.ship.name)+'  '+esc(plan.ship.phone)+'</b><span>'+esc(plan.ship.addr)+'</span></div>';
+  return '<div class="order">'
+    + '<section class="card"><h3>开单医生<time datetime="'+esc(plan.orderedAt)+'">'+esc(plan.orderedAt)+'</time></h3>'+doctor+'</section>'
+    + '<section class="card"><h3>药房信息</h3>'+pharmacy+'</section>'
+    + '<section class="card"><h3>收货地址</h3>'+ship+'</section>'
+    + '<section class="card"><h3>门诊病历</h3>'+record+'</section>'
+    + '<section class="card"><h3>处方信息</h3><p class="rx-no">'+esc(plan.title)+' · '+esc(plan.rxNo)+'</p>'+rx+'</section>'
+    + '</div>';
+}
+function orderFoot() {
+  const plan = planById(state.payPlanId);
+  return '<div class="order-foot"><div class="order-sum">合计<b>'+yuan(plan.amount)+'</b></div>'
+    + '<button type="button" class="order-go" data-act="goPay">'+(plan.paid ? '已支付' : '去支付')+'</button></div>';
 }
 function payBody() {
   const plan = planById(state.payPlanId);
   const mark = icons();
-  const rows = ['wechat','alipay','proxy','corp'].map(key => {
+  const rows = ['wechat','alipay','proxy'].map(key => {
     const on = state.method === key;
     return '<button type="button" class="method" data-act="method" data-method="'+key+'" aria-pressed="'+on+'">'
       + '<span class="pay-ico">'+mark[key]+'</span>'
@@ -313,19 +588,6 @@ function proxyBody() {
     + '<p class="sheet-note">把链接发给代付人。<br>对方打开后即可付款。</p>'
     + '<div class="link-box">'+esc(link)+'</div>'
     + '<button type="button" class="sub-btn" data-act="copy" data-copy="'+esc(link)+'">复制代付链接</button>';
-}
-function corpBody() {
-  const plan = planById(state.payPlanId);
-  const rows = [
-    ['收款户名', '互联网医院（演示）'],
-    ['开户行', '中国工商银行杭州示范支行'],
-    ['收款账号', '6222 0000 1234 5678 901'],
-    ['转账金额', yuan(plan.amount)],
-    ['附言', plan.id]
-  ].map(pair => '<div><dt>'+esc(pair[0])+'</dt><dd>'+esc(pair[1])+'</dd></div>').join('');
-  return '<div class="kv">'+rows+'</div>'
-    + '<button type="button" class="sub-btn" data-act="copy" data-copy="6222000012345678901">复制账号</button>'
-    + '<p class="sheet-note">演示账号，请勿实际转账。<br>到账后会自动核销。</p>';
 }
 function successBody() {
   const plan = planById(state.payPlanId);
@@ -344,15 +606,25 @@ function paintPhone() {
   state.anim = '';
   const just = state.justSent;
   const screen = document.getElementById('screen');
-  screen.classList.toggle('is-group', state.screen !== 'sms');
+  screen.classList.toggle('is-group', state.screen !== 'sms' && state.screen !== 'wx');
+  screen.classList.toggle('is-wx', state.screen === 'wx');
   screen.innerHTML = phoneHtml();
   state.justSent = false;
+  state.justReply = false;
   const body = screen.querySelector('.screen-body');
   if (body && anim) body.classList.add('anim');
   if (body && state.screen === 'sms') body.scrollTop = body.scrollHeight;
   if (!just) { /* sent flag already consumed while building html */ }
 }
+function paintSider() {
+  document.querySelectorAll('.sider-item').forEach(el => {
+    if (el.dataset.page === state.channel) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  });
+  document.title = state.channel === 'wx' ? '微信推送' : '短信支付';
+}
 function paint() {
+  paintSider();
   paintPhone();
 }
 function showToast(text) {
@@ -367,8 +639,14 @@ function openPay(id) {
   state.payPlanId = id;
   state.method = 'wechat';
   state.freshPay = false;
-  const plan = planById(id);
-  state.screen = plan.paid ? 'success' : 'pay';
+  state.screen = 'order';
+  state.anim = 'push';
+  paintPhone();
+}
+function goPay() {
+  const plan = planById(state.payPlanId);
+  state.freshPay = false;
+  state.screen = plan && plan.paid ? 'success' : 'pay';
   state.anim = 'push';
   paintPhone();
 }
@@ -378,12 +656,6 @@ function confirmPay() {
   if (!plan || plan.paid) return;
   if (state.method === 'proxy') {
     state.screen = 'proxy';
-    state.anim = 'push';
-    paintPhone();
-    return;
-  }
-  if (state.method === 'corp') {
-    state.screen = 'corp';
     state.anim = 'push';
     paintPhone();
     return;
@@ -402,18 +674,34 @@ function confirmPay() {
     paint();
   }, 700);
 }
+function sendCompose() {
+  const text = String(state.draft || '').trim();
+  if (!text) return;
+  state.replies.push({ text: text, at: Date.now() });
+  state.draft = '';
+  state.justReply = true;
+  paintPhone();
+  const input = document.querySelector('[data-field="draft"]');
+  if (input) input.focus();
+}
 function goBack() {
   clearTimeout(payTimer);
   state.paying = false;
   state.toast = '';
-  if (state.screen === 'proxy' || state.screen === 'corp') {
+  if (state.screen === 'proxy') {
     state.screen = 'pay';
     state.anim = 'push';
     paintPhone();
     return;
   }
+  if (state.screen === 'pay') {
+    state.screen = 'order';
+    state.anim = 'push';
+    paintPhone();
+    return;
+  }
   state.freshPay = false;
-  state.screen = 'sms';
+  state.screen = homeScreen();
   paintPhone();
 }
 
@@ -432,13 +720,27 @@ document.body.addEventListener('click', e => {
     return;
   }
   if (act === 'confirm') { confirmPay(); return; }
+  if (act === 'goPay') { goPay(); return; }
   if (act === 'back') { goBack(); return; }
   if (act === 'done') {
     state.freshPay = false;
-    state.screen = 'sms';
+    state.screen = homeScreen();
     paint();
     return;
   }
+  if (act === 'nav') {
+    const page = el.dataset.page === 'wx' ? 'wx' : 'sms';
+    clearTimeout(payTimer);
+    state.paying = false;
+    state.toast = '';
+    state.freshPay = false;
+    state.channel = page;
+    state.screen = page;
+    paint();
+    return;
+  }
+  if (act === 'wxMenu') { showToast('公众号菜单仅作展示'); return; }
+  if (act === 'composeSend') { sendCompose(); return; }
   if (act === 'copy') {
     const text = el.dataset.copy || '';
     const done = () => showToast('已复制');
@@ -446,6 +748,24 @@ document.body.addEventListener('click', e => {
       navigator.clipboard.writeText(text).then(done, done);
     } else done();
   }
+});
+document.body.addEventListener('input', e => {
+  if (e.target.dataset.field !== 'draft') return;
+  state.draft = e.target.value;
+  const slot = document.querySelector('[data-composer-action]');
+  if (!slot) return;
+  const has = String(state.draft).trim().length > 0;
+  const showingSend = !!slot.querySelector('[data-act="composeSend"]');
+  if (has !== showingSend) slot.innerHTML = has ? sendIcon() : micIcon();
+});
+document.body.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.field === 'draft') {
+    e.preventDefault();
+    sendCompose();
+  }
+});
+document.body.addEventListener('submit', e => {
+  if (e.target.classList && e.target.classList.contains('composer')) e.preventDefault();
 });
 setInterval(() => {
   document.querySelectorAll('[data-clock]').forEach(el => { el.textContent = clock(); });
