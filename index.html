@@ -31,63 +31,13 @@
     outline-offset: 2px;
   }
   .app {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 28px 24px 48px;
-    display: grid;
-    grid-template-columns: minmax(320px, 1fr) 390px;
-    gap: 36px;
-    align-items: start;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 16px;
   }
-  .brand { margin: 0; color: var(--blue); font-size: 13px; letter-spacing: .12em; }
-  h1 { margin: 6px 0 8px; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
-  .lead { margin: 0 0 18px; color: #636366; font-size: 14px; line-height: 1.65; }
-  .sec {
-    display: flex; align-items: baseline; justify-content: space-between;
-    margin: 18px 0 8px; font-size: 13px; color: var(--muted); font-weight: 600;
-  }
-  .plans { display: flex; flex-direction: column; gap: 8px; }
-  .plan {
-    width: 100%; text-align: left; padding: 12px 14px;
-    border: 1px solid var(--line); border-radius: 12px; background: #fff; color: inherit;
-  }
-  .plan:hover { border-color: #B7D4FF; }
-  .plan.on { border-color: var(--blue); background: #F4F8FF; box-shadow: inset 0 0 0 1px var(--blue); }
-  .plan-top, .plan-foot { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-  .plan-top b { font-size: 16px; }
-  .plan-top em { font-style: normal; font-size: 18px; font-weight: 700; letter-spacing: -0.03em; }
-  .plan p { margin: 3px 0 0; color: #636366; font-size: 13px; line-height: 1.45; }
-  .plan-foot { margin-top: 8px; color: var(--muted); font-size: 12px; }
-  .tag { font-style: normal; font-weight: 600; }
-  .tag.wait { color: #FF7A1A; }
-  .tag.ok { color: var(--green); }
-  .field { display: flex; flex-direction: column; gap: 6px; margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
-  .field input {
-    height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px;
-    font-size: 16px; color: var(--ink); background: #fff; font-weight: 400;
-  }
-  .err { min-height: 18px; margin: 6px 0 0; color: var(--red); font-size: 13px; font-weight: 500; }
-  .preview {
-    background: #F6F6F7; border-radius: 12px; padding: 12px 14px; color: var(--ink); font-weight: 400;
-  }
-  .preview .from { color: var(--muted); font-size: 12px; }
-  .preview .body { margin: 8px 0 0; font-size: 15px; line-height: 1.5; }
-  .preview a { display: inline-block; margin-top: 6px; color: #007AFF; font-size: 14px; line-height: 1.45; word-break: break-all; }
-  .hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; font-weight: 400; }
-  .notice { margin: 12px 0 0; color: var(--green); font-size: 13px; font-weight: 600; min-height: 18px; }
-  .send {
-    width: 100%; height: 48px; margin-top: 8px; border: 0; border-radius: 12px;
-    background: var(--blue); color: #fff; font-size: 16px; font-weight: 600;
-  }
-  .send:disabled { background: #D1D1D6; cursor: not-allowed; }
-  .send:active:not(:disabled) { background: #0E66E0; }
-  .log { list-style: none; margin: 0; padding: 0; }
-  .log li {
-    padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; color: #3A3A3C;
-  }
-  .fine { margin: 22px 0 0; color: #8E8E93; font-size: 12px; line-height: 1.5; }
-
-  .stage { position: sticky; top: 20px; }
+  .stage { position: static; }
   .stage-label { margin: 0 0 10px; text-align: center; color: var(--muted); font-size: 13px; }
   .device {
     width: 390px; height: 780px; padding: 10px; position: relative;
@@ -207,10 +157,8 @@
     background: rgba(0,0,0,.78); color: #fff; font-size: 14px;
     padding: 8px 14px; border-radius: 8px; white-space: nowrap;
   }
-  @media (max-width: 900px) {
-    .app { grid-template-columns: 1fr; justify-items: center; }
-    .staff { width: min(560px, 100%); }
-    .stage { position: static; }
+  @media (max-width: 430px) {
+    .device { width: 100%; height: min(780px, calc(100vh - 72px)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .bubble.new, .screen-body.anim { animation: none; }
@@ -219,7 +167,6 @@
 </head>
 <body>
 <main class="app">
-  <section class="staff" id="staff"></section>
   <section class="stage">
     <p class="stage-label">患者手机</p>
     <div class="device">
@@ -302,37 +249,6 @@ function icons() {
   return { wechat: wechatIcon(), alipay: alipayIcon(), proxy: proxyIcon(), corp: corpIcon() };
 }
 
-function staffHtml() {
-  const plan = currentPlan();
-  const waiting = PLANS.filter(p => !p.paid).length;
-  const cards = PLANS.map(p => {
-    const on = p.id === plan.id ? ' on' : '';
-    const tag = p.paid ? '<em class="tag ok">已支付</em>' : '<em class="tag wait">待支付</em>';
-    return '<button type="button" class="plan'+on+'" data-act="pick" data-id="'+esc(p.id)+'" aria-pressed="'+(p.id===plan.id)+'">'
-      + '<div class="plan-top"><b>'+esc(p.patient)+'</b><em>'+yuan(p.amount)+'</em></div>'
-      + '<p>'+esc(p.gender)+' · '+p.age+'岁 · '+esc(p.dept)+' · '+esc(p.doctor)+'</p>'
-      + '<p>'+esc(p.title)+'</p>'
-      + '<p>'+esc(p.items)+'</p>'
-      + '<div class="plan-foot"><span>'+esc(p.id)+'</span>'+tag+'</div></button>';
-  }).join('');
-  const log = state.messages.length
-    ? '<div class="sec"><span>发送记录</span></div><ul class="log">'+state.messages.slice().reverse().map(m => {
-        const p = planById(m.planId);
-        return '<li>'+clock(m.at)+' · '+esc(p.patient)+' · '+esc(mask(m.phone))+' · '+esc(p.title)+'</li>';
-      }).join('')+'</ul>'
-    : '';
-  return '<p class="brand">互联网医院</p><h1>发送支付短信</h1>'
-    + '<p class="lead">选择一笔待支付的治疗方案，把短信发给患者。短信在右侧手机里，第一行是「您有一笔待支付的治疗方案」，下一行是支付链接。</p>'
-    + '<div class="sec"><span>待支付方案</span><span>'+waiting+' 笔</span></div>'
-    + '<div class="plans">'+cards+'</div>'
-    + '<div class="sec"><span>接收手机</span></div>'
-    + '<label class="field"><input data-field="phone" inputmode="numeric" autocomplete="off" spellcheck="false" value="'+esc(state.phone)+'" placeholder="11 位手机号"></label>'
-    + '<p class="err" id="phoneErr">'+esc(state.phoneError)+'</p>'
-    + '<p class="notice" id="notice">'+esc(state.notice)+'</p>'
-    + '<button type="button" class="send" data-act="send"'+(plan.paid?' disabled':'')+'>'+(plan.paid?'该方案已支付':'发送短信')+'</button>'
-    + log
-    + '<p class="fine">原型页面，不会发出真实短信，也不会产生真实扣款。</p>';
-}
 function smsBubble(plan, fresh) {
   const flag = plan.paid ? '<em class="paid-flag">已支付</em>' : '';
   return '<article class="bubble'+(fresh?' new':'')+'">'
@@ -412,13 +328,6 @@ function successBody() {
     + '<button type="button" class="pay-btn" data-act="done">完成</button></div>';
 }
 
-function paintStaff(focusPhone) {
-  document.getElementById('staff').innerHTML = staffHtml();
-  if (focusPhone) {
-    const el = document.querySelector('[data-field="phone"]');
-    if (el) el.focus();
-  }
-}
 function paintPhone() {
   const anim = state.anim;
   state.anim = '';
@@ -432,8 +341,7 @@ function paintPhone() {
   if (body && state.screen === 'sms') body.scrollTop = body.scrollHeight;
   if (!just) { /* sent flag already consumed while building html */ }
 }
-function paint(focusPhone) {
-  paintStaff(focusPhone);
+function paint() {
   paintPhone();
 }
 function showToast(text) {
@@ -452,32 +360,6 @@ function openPay(id) {
   state.screen = plan.paid ? 'success' : 'pay';
   state.anim = 'push';
   paintPhone();
-}
-function sendSms() {
-  const plan = currentPlan();
-  if (plan.paid) return;
-  const phone = String(state.phone || '').replace(/\s/g, '');
-  state.phone = phone;
-  if (!phone) {
-    state.phoneError = '请填写手机号';
-    state.notice = '';
-    paintStaff(true);
-    return;
-  }
-  if (!/^1\d{10}$/.test(phone)) {
-    state.phoneError = '请输入 11 位手机号';
-    state.notice = '';
-    paintStaff(true);
-    return;
-  }
-  state.phoneError = '';
-  state.notice = '已发送至 ' + mask(phone);
-  state.messages.push({ planId: plan.id, phone: phone, at: Date.now() });
-  state.justSent = true;
-  state.screen = 'sms';
-  state.paying = false;
-  clearTimeout(payTimer);
-  paint();
 }
 function confirmPay() {
   if (state.paying) return;
@@ -533,20 +415,6 @@ document.body.addEventListener('click', e => {
     openPay(el.dataset.id);
     return;
   }
-  if (act === 'pick') {
-    const p = planById(el.dataset.id);
-    state.planId = p.id;
-    state.phone = p.phone;
-    state.phoneError = '';
-    state.notice = '';
-    clearTimeout(payTimer);
-    state.paying = false;
-    state.freshPay = false;
-    state.screen = 'sms';
-    paint();
-    return;
-  }
-  if (act === 'send') { sendSms(); return; }
   if (act === 'method') {
     state.method = el.dataset.method;
     paintPhone();
@@ -566,19 +434,6 @@ document.body.addEventListener('click', e => {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, done);
     } else done();
-  }
-});
-document.body.addEventListener('input', e => {
-  if (e.target.dataset.field !== 'phone') return;
-  state.phone = e.target.value;
-  state.phoneError = '';
-  const err = document.getElementById('phoneErr');
-  if (err) err.textContent = '';
-});
-document.body.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.field === 'phone') {
-    e.preventDefault();
-    sendSms();
   }
 });
 setInterval(() => {
